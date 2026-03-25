@@ -14,18 +14,23 @@ namespace RespBench;
 /// </summary>
 public class Program
 {
+    private const string OptServer = "--server";
+    private const string OptDriver = "--driver";
+    private const string OptWorkload = "--workload";
+    private const string OptMetrics = "--metrics";
+
     public static async Task<int> Main(string[] args)
     {
-        var serverOption = new Option<string?>("--server", "Server endpoint (host:port)");
+        var serverOption = new Option<string?>(OptServer, "Server endpoint (host:port)");
         serverOption.AddAlias("-s");
 
-        var driverOption = new Option<string?>("--driver", "Path to driver configuration JSON");
+        var driverOption = new Option<string?>(OptDriver, "Path to driver configuration JSON");
         driverOption.AddAlias("-d");
 
-        var workloadOption = new Option<string?>("--workload", "Path to workload configuration JSON");
+        var workloadOption = new Option<string?>(OptWorkload, "Path to workload configuration JSON");
         workloadOption.AddAlias("-w");
 
-        var metricsOption = new Option<string?>("--metrics", "Path for metrics NDJSON output");
+        var metricsOption = new Option<string?>(OptMetrics, "Path for metrics NDJSON output");
         metricsOption.AddAlias("-m");
 
         var commitIdOption = new Option<string?>("--commit-id", "Git commit ID for metadata");
@@ -42,13 +47,13 @@ public class Program
             if (!isInfo)
             {
                 if (string.IsNullOrEmpty(result.GetValueForOption(serverOption)))
-                    result.ErrorMessage = "Option '--server' is required.";
+                    result.ErrorMessage = $"Option '{OptServer}' is required.";
                 else if (string.IsNullOrEmpty(result.GetValueForOption(driverOption)))
-                    result.ErrorMessage = "Option '--driver' is required.";
+                    result.ErrorMessage = $"Option '{OptDriver}' is required.";
                 else if (string.IsNullOrEmpty(result.GetValueForOption(workloadOption)))
-                    result.ErrorMessage = "Option '--workload' is required.";
+                    result.ErrorMessage = $"Option '{OptWorkload}' is required.";
                 else if (string.IsNullOrEmpty(result.GetValueForOption(metricsOption)))
-                    result.ErrorMessage = "Option '--metrics' is required.";
+                    result.ErrorMessage = $"Option '{OptMetrics}' is required.";
             }
         });
 
