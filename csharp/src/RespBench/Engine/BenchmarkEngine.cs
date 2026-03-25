@@ -104,7 +104,7 @@ public class BenchmarkEngine
 
     private async Task<List<IBenchmarkClient>> CreateClients(PhaseConfig phase)
     {
-        Console.WriteLine($"Creating {phase.Connections} connections...");
+        Console.WriteLine($"Creating {phase.Connections:N0} connections...");
         var clients = new List<IBenchmarkClient>();
         var cpsLimiter = phase.HasCpsLimit ? RateLimiter.Create(phase.CpsLimit) : null;
 
@@ -114,10 +114,10 @@ public class BenchmarkEngine
             var client = BenchmarkClientFactory.CreateAndConnect(_host, _port, _driverConfig);
             clients.Add(client);
             if ((i + 1) % 50 == 0)
-                Console.WriteLine($"Created {i + 1}/{phase.Connections} connections");
+                Console.WriteLine($"Created {i + 1:N0}/{phase.Connections:N0} connections");
         }
 
-        Console.WriteLine($"All {clients.Count} connections established");
+        Console.WriteLine($"All {clients.Count:N0} connections established");
         return clients;
     }
 
@@ -162,7 +162,7 @@ public class BenchmarkEngine
         var state = new WorkloadState();
         int workerCount = clients.Count;
 
-        Console.WriteLine($"Spawning {workerCount} worker tasks (pipeline_depth={pipelineDepth})");
+        Console.WriteLine($"Spawning {workerCount:N0} worker tasks (pipeline_depth={pipelineDepth})");
 
         long totalTargetRequests = completion.IsRequestBased ? completion.TotalRequests : -1;
         long endTimeMs = completion.IsDurationBased
@@ -243,7 +243,7 @@ public class BenchmarkEngine
             metrics.Stop();
         }
 
-        Console.WriteLine($"All operations completed. Total requests: {Interlocked.Read(ref state.RequestCount)}");
+        Console.WriteLine($"All operations completed. Total requests: {Interlocked.Read(ref state.RequestCount):N0}");
         return "COMPLETED";
     }
 
@@ -339,7 +339,7 @@ public class BenchmarkEngine
 
     private void CloseClients(List<IBenchmarkClient> clients)
     {
-        Console.WriteLine($"Closing {clients.Count} connections...");
+        Console.WriteLine($"Closing {clients.Count:N0} connections...");
         foreach (var client in clients)
         {
             try { client.Dispose(); }
@@ -358,11 +358,11 @@ public class BenchmarkEngine
         if (target > 0)
         {
             double percent = current * 100.0 / target;
-            Console.WriteLine($"Progress: {current}/{target} requests ({percent:F1} %) - {rate} req/s");
+            Console.WriteLine($"Progress: {current:N0}/{target:N0} requests ({percent:F1} %) - {rate:N0} req/s");
         }
         else
         {
-            Console.WriteLine($"Progress: {current} requests - {rate} req/s");
+            Console.WriteLine($"Progress: {current:N0} requests - {rate:N0} req/s");
         }
 
         return now;
