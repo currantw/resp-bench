@@ -20,7 +20,7 @@ public static class BenchmarkClientFactory
             "StackExchange.Redis client",
             () => new StackExchangeRedisBenchmarkClient());
         RegisterDriver("valkey-glide-csharp",
-            "Valkey GLIDE C# high-performance client (skeleton - awaiting NuGet package)",
+            "Valkey GLIDE C# high-performance client",
             () => new ValkeyGlideBenchmarkClient());
         RegisterDriver("recording",
             "Recording client for testing with configurable latency and error simulation",
