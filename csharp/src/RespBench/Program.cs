@@ -16,16 +16,16 @@ public class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        var serverOption = new Option<string>("--server", "Server endpoint (host:port)") { IsRequired = true };
+        var serverOption = new Option<string?>("--server", "Server endpoint (host:port)");
         serverOption.AddAlias("-s");
 
-        var driverOption = new Option<string>("--driver", "Path to driver configuration JSON") { IsRequired = true };
+        var driverOption = new Option<string?>("--driver", "Path to driver configuration JSON");
         driverOption.AddAlias("-d");
 
-        var workloadOption = new Option<string>("--workload", "Path to workload configuration JSON") { IsRequired = true };
+        var workloadOption = new Option<string?>("--workload", "Path to workload configuration JSON");
         workloadOption.AddAlias("-w");
 
-        var metricsOption = new Option<string>("--metrics", "Path for metrics NDJSON output") { IsRequired = true };
+        var metricsOption = new Option<string?>("--metrics", "Path for metrics NDJSON output");
         metricsOption.AddAlias("-m");
 
         var commitIdOption = new Option<string?>("--commit-id", "Git commit ID for metadata");
@@ -36,8 +36,24 @@ public class Program
             serverOption, driverOption, workloadOption, metricsOption, commitIdOption, infoOption
         };
 
-        rootCommand.SetHandler(async (string server, string driverPath, string workloadPath,
-                                       string metricsPath, string? commitId, bool showInfo) =>
+        rootCommand.AddValidator(result =>
+        {
+            bool isInfo = result.GetValueForOption(infoOption);
+            if (!isInfo)
+            {
+                if (string.IsNullOrEmpty(result.GetValueForOption(serverOption)))
+                    result.ErrorMessage = "Option '--server' is required.";
+                else if (string.IsNullOrEmpty(result.GetValueForOption(driverOption)))
+                    result.ErrorMessage = "Option '--driver' is required.";
+                else if (string.IsNullOrEmpty(result.GetValueForOption(workloadOption)))
+                    result.ErrorMessage = "Option '--workload' is required.";
+                else if (string.IsNullOrEmpty(result.GetValueForOption(metricsOption)))
+                    result.ErrorMessage = "Option '--metrics' is required.";
+            }
+        });
+
+        rootCommand.SetHandler(async (string? server, string? driverPath, string? workloadPath,
+                                       string? metricsPath, string? commitId, bool showInfo) =>
         {
             if (showInfo)
             {
@@ -46,20 +62,20 @@ public class Program
             }
 
             // Parse server endpoint
-            var parts = server.Split(':');
+            var parts = server!.Split(':');
             string host = parts[0];
             int port = parts.Length > 1 ? int.Parse(parts[1]) : 6379;
 
             // Load configurations
-            var driver = ConfigLoader.LoadDriverConfig(driverPath);
-            var workload = ConfigLoader.LoadWorkloadConfig(workloadPath);
+            var driver = ConfigLoader.LoadDriverConfig(driverPath!);
+            var workload = ConfigLoader.LoadWorkloadConfig(workloadPath!);
 
             // Determine commit ID
             if (string.IsNullOrEmpty(commitId))
                 commitId = BuildInfo.GetCommitSummary();
 
             // Create and run engine
-            var engine = new BenchmarkEngine(host, port, driver, workload, metricsPath, commitId);
+            var engine = new BenchmarkEngine(host, port, driver, workload, metricsPath!, commitId);
             await engine.Run().ConfigureAwait(false);
 
         }, serverOption, driverOption, workloadOption, metricsOption, commitIdOption, infoOption);
