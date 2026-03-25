@@ -19,6 +19,11 @@ java/dependency-reduced-pom.xml
 mvnw
 mvnw.cmd
 
+# C#
+**/bin/
+**/obj/
+*.nupkg
+
 # Python
 python/__pycache__/
 python/*.egg-info/
